@@ -2,8 +2,9 @@
 
 ## Format & Delivery
 - **Resolution & Frame Rate:** `1920x1080` (`16:9`) at `30` fps.
-- **Runtime:** `2` to `3` minutes long (`3,600` to `5,400` frames at `30` fps), framed with thin black bars at top and bottom.
-- **Audio & Visuals:** No voiceover. Everything is drawn declaratively in code in Remotion (`SVG` / React / Canvas) with zero AI video or stock footage.
+- **Runtime:** `2` to `3` minutes long (`3,600` to `5,400` frames at `30` fps) for full films (plus short test clips when requested), framed with thin black bars at top and bottom.
+- **Sound Effects & Audio:** No voiceover. All sound effects and audio cues are synthesized purely in code (Web Audio / PCM synthesis in code, zero external audio files, zero stock audio, zero AI audio) so audio is 100% original, royalty-free, and copyright-safe for YouTube.
+- **Visuals:** Everything is drawn declaratively in code in Remotion (`SVG` / React / Canvas) with zero AI video or stock footage.
 
 ## Look & Lighting
 - **Canvas & Floor:** Very dark backgrounds (`#06080c` to `#0c1017`) with a thin grey floor line (`#475569`) in a side-on view, like a 2D video game.
@@ -11,7 +12,7 @@
 - **Props:** Simple flat shapes with thin, wobbly grey outlines.
 
 ## Original Characters & Accent Choice
-- **Protagonist:** Original character in **Teal/Cyan (`#38bdf8`)** with a big round head, no neck, dot eyes, one line for each eyebrow, one line for the mouth, and long noodle limbs with no fingers. Most emotion is driven by the eyebrows.
+- **Protagonist:** Original character in **Teal/Cyan (`#38bdf8`)** with a big round head, no neck, dot eyes, one line for each eyebrow, one line for the mouth, and long noodle limbs with no fingers. Most of the emotion is driven by the eyebrows.
 - **The Shadow:** The same body silhouette, pure black (`#030406`) and taller, with a glowing outline in the accent colour **Amber Gold (`#f59e0b`)** and two slit eyes. Represents his inner voice and grows bigger as he gets weaker.
 
 ## Text & Typography
@@ -32,5 +33,5 @@
 - **Shot Lengths:** Calm shots hold `4` to `8` seconds (`120` to `240` frames); montage shots hold about `1` second (`~30` frames).
 
 ## Title Card
-- **Duration:** Final `12` seconds (`360` frames at `30` fps).
+- **Duration:** Final `12` seconds (`360` frames) on full films (or clean outro on short tests).
 - **Sequence:** The film's one word types on letter by letter in big white letters with a wavy accent colour underline (`#f59e0b`), followed by one white line, one short accent colour line, and a smooth fade to black.
