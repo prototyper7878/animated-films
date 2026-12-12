@@ -10,7 +10,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="MainVideo"
         component={MainVideo}
-        durationInFrames={900}
+        durationInFrames={3600}
         fps={30}
         width={1920}
         height={1080}
@@ -18,7 +18,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="VerticalShort"
         component={VerticalShort}
-        durationInFrames={600}
+        durationInFrames={900}
         fps={30}
         width={1080}
         height={1920}
@@ -31,9 +31,9 @@ export const RemotionRoot: React.FC = () => {
         width={1280}
         height={720}
         defaultProps={{
-          badge: 'DAY 01',
-          headline: 'SILENT GRIND',
-          accent: '#38bdf8',
+          badge: 'DAY 30',
+          headline: '140 BPM',
+          accent: '#f59e0b',
           mood: 'focus',
         }}
       />
@@ -46,7 +46,7 @@ export const RemotionRoot: React.FC = () => {
         height={720}
         defaultProps={{
           badge: 'INNER VOICE',
-          headline: 'DO NOT BLINK',
+          headline: 'STOP RUSHING',
           accent: '#f97316',
           mood: 'pressure',
         }}
@@ -59,9 +59,9 @@ export const RemotionRoot: React.FC = () => {
         width={1280}
         height={720}
         defaultProps={{
-          badge: 'FINAL ACT',
-          headline: 'BUILT IN DARK',
-          accent: '#a855f7',
+          badge: 'THE TRAP',
+          headline: 'TOO FAST',
+          accent: '#f59e0b',
           mood: 'resolve',
         }}
       />
