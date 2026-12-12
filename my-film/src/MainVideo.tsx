@@ -9,26 +9,25 @@ import {
 } from 'remotion';
 import { ShadowCharacter } from './components/ShadowCharacter';
 import { ProceduralSfx } from './audio/ProceduralSfx';
-import { TitleCard } from './components/TitleCard';
 
-const SceneFrame: React.FC<{
+const TestBeat: React.FC<{
   caption: string;
   accent: string;
   shadowScale: number;
-  showShadowLine?: string;
-}> = ({ caption, accent, shadowScale, showShadowLine }) => {
+  shadowLine?: string;
+}> = ({ caption, accent, shadowScale, shadowLine }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
   const enter = spring({
     frame,
     fps,
-    config: { damping: 18, stiffness: 120 },
+    config: { damping: 16, stiffness: 130 },
   });
 
   const fadeOut = interpolate(
     frame,
-    [Math.max(0, durationInFrames - 24), durationInFrames],
+    [Math.max(0, durationInFrames - 18), durationInFrames],
     [1, 0],
     {
       extrapolateLeft: 'clamp',
@@ -36,7 +35,7 @@ const SceneFrame: React.FC<{
     }
   );
 
-  const captionOpacity = interpolate(frame, [0, 20], [0, 1], {
+  const captionOpacity = interpolate(frame, [0, 14], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
@@ -47,7 +46,7 @@ const SceneFrame: React.FC<{
         backgroundColor: '#07090d',
         justifyContent: 'center',
         alignItems: 'center',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontFamily: "'Comic Neue', system-ui, sans-serif",
         opacity: fadeOut,
         overflow: 'hidden',
       }}
@@ -55,10 +54,10 @@ const SceneFrame: React.FC<{
       <div
         style={{
           position: 'absolute',
-          width: 680,
-          height: 680,
+          width: 660,
+          height: 660,
           borderRadius: '50%',
-          background: `radial-gradient(circle, ${accent}26 0%, transparent 72%)`,
+          background: `radial-gradient(circle, ${accent}28 0%, transparent 72%)`,
           pointerEvents: 'none',
         }}
       />
@@ -66,11 +65,11 @@ const SceneFrame: React.FC<{
       <div
         style={{
           position: 'absolute',
-          top: 72,
-          color: '#f1f5f9',
-          fontSize: 32,
-          fontWeight: 600,
-          letterSpacing: 0.3,
+          top: 64,
+          color: '#f8fafc',
+          fontSize: 30,
+          fontWeight: 700,
+          letterSpacing: 0.4,
           opacity: captionOpacity,
         }}
       >
@@ -79,11 +78,11 @@ const SceneFrame: React.FC<{
 
       <div
         style={{
-          transform: `scale(${interpolate(enter, [0, 1], [0.96, 1])})`,
+          transform: `scale(${interpolate(enter, [0, 1], [0.95, 1])})`,
           display: 'flex',
           alignItems: 'flex-end',
-          gap: 96,
-          marginTop: 36,
+          gap: 92,
+          marginTop: 32,
         }}
       >
         <ShadowCharacter accent={accent} frame={frame} variant="protagonist" />
@@ -97,32 +96,34 @@ const SceneFrame: React.FC<{
         </div>
       </div>
 
-      {showShadowLine ? (
+      {shadowLine ? (
         <div
           style={{
             position: 'absolute',
-            bottom: 148,
+            bottom: 146,
             color: accent,
             fontSize: 24,
-            fontWeight: 600,
-            letterSpacing: 1,
+            fontWeight: 700,
             opacity: captionOpacity,
           }}
         >
-          {showShadowLine}
+          {shadowLine}
         </div>
       ) : null}
 
       <div
         style={{
           position: 'absolute',
-          bottom: 112,
+          bottom: 108,
           left: 140,
           right: 140,
           height: 2,
-          backgroundColor: '#334155',
+          backgroundColor: '#475569',
         }}
       />
+
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 24, backgroundColor: '#000' }} />
+      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 24, backgroundColor: '#000' }} />
     </AbsoluteFill>
   );
 };
@@ -132,33 +133,29 @@ export const MainVideo: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: '#07090d' }}>
       <ProceduralSfx />
 
-      <Sequence from={0} durationInFrames={900}>
-        <SceneFrame
-          caption="Starting slow is not falling behind."
+      <Sequence from={0} durationInFrames={100}>
+        <TestBeat
+          caption="Starting quiet before the rush."
           accent="#38bdf8"
           shadowScale={1.0}
         />
       </Sequence>
 
-      <Sequence from={900} durationInFrames={900}>
-        <SceneFrame
-          caption="Forcing every step makes the weight feel heavier."
-          showShadowLine="Faster. Harder. Don't stop."
-          accent="#f97316"
-          shadowScale={1.24}
+      <Sequence from={100} durationInFrames={100}>
+        <TestBeat
+          caption="The shadow grows when you hurry."
+          shadowLine="Go faster."
+          accent="#f59e0b"
+          shadowScale={1.2}
         />
       </Sequence>
 
-      <Sequence from={1800} durationInFrames={900}>
-        <SceneFrame
-          caption="A pace you can keep tomorrow wins."
+      <Sequence from={200} durationInFrames={100}>
+        <TestBeat
+          caption="Steady wins the next step."
           accent="#38bdf8"
           shadowScale={0.95}
         />
-      </Sequence>
-
-      <Sequence from={2700} durationInFrames={900}>
-        <TitleCard title="CHRONICLE" subtitle="BUILT TO LAST" accent="#38bdf8" />
       </Sequence>
     </AbsoluteFill>
   );
