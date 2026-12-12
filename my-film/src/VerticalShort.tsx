@@ -4,8 +4,8 @@ import { ShadowCharacter } from './components/ShadowCharacter';
 
 export const VerticalShort: React.FC = () => {
   const frame = useCurrentFrame();
-  const accent = '#f59e0b';
-  const pulse = interpolate(Math.sin(frame / 7), [-1, 1], [0.95, 1.05]);
+  const accent = '#38bdf8';
+  const breath = interpolate(Math.sin(frame / 18), [-1, 1], [0.98, 1.02]);
 
   return (
     <AbsoluteFill
@@ -15,40 +15,48 @@ export const VerticalShort: React.FC = () => {
         alignItems: 'center',
         fontFamily: 'system-ui, -apple-system, sans-serif',
         color: '#f8fafc',
+        padding: '0 64px',
       }}
     >
       <div
         style={{
           position: 'absolute',
-          top: 140,
-          padding: '10px 24px',
-          borderRadius: 999,
-          border: `2px solid ${accent}`,
-          color: accent,
-          fontSize: 30,
-          fontWeight: 800,
-          letterSpacing: 3,
+          width: 620,
+          height: 620,
+          borderRadius: '50%',
+          background: `radial-gradient(circle, ${accent}24 0%, transparent 72%)`,
+          pointerEvents: 'none',
+        }}
+      />
+
+      <div
+        style={{
+          position: 'absolute',
+          top: 220,
+          fontSize: 42,
+          fontWeight: 700,
+          textAlign: 'center',
+          lineHeight: 1.25,
         }}
       >
-        DAY 30 • 140 BPM
+        Consistency beats intensity.
       </div>
 
-      <div style={{ transform: `scale(${pulse})` }}>
+      <div style={{ transform: `scale(${breath})` }}>
         <ShadowCharacter accent={accent} frame={frame} variant="protagonist" />
       </div>
 
       <div
         style={{
           position: 'absolute',
-          bottom: 240,
+          bottom: 260,
           textAlign: 'center',
-          padding: '0 48px',
-          fontSize: 44,
-          fontWeight: 900,
-          lineHeight: 1.2,
+          fontSize: 32,
+          fontWeight: 600,
+          color: '#cbd5e1',
         }}
       >
-        STOP RUSHING. LOCK THE RHYTHM.
+        Show up again tomorrow.
       </div>
     </AbsoluteFill>
   );
