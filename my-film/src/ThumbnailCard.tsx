@@ -10,7 +10,7 @@ export const ThumbnailCard: React.FC<{
   return (
     <AbsoluteFill
       style={{
-        background: `radial-gradient(circle at 70% 35%, ${accent}33 0%, #07090d 65%)`,
+        background: `radial-gradient(circle at 72% 35%, ${accent}38 0%, #07090d 65%)`,
         justifyContent: 'center',
         padding: 84,
         fontFamily: 'system-ui, -apple-system, sans-serif',
@@ -35,12 +35,12 @@ export const ThumbnailCard: React.FC<{
 
       <div
         style={{
-          fontSize: 112,
+          fontSize: 116,
           fontWeight: 900,
-          lineHeight: 1.0,
+          lineHeight: 0.98,
           color: '#ffffff',
-          textShadow: `0 0 36px ${accent}66`,
-          maxWidth: 980,
+          textShadow: `0 0 38px ${accent}77`,
+          maxWidth: 1000,
         }}
       >
         {headline}
@@ -49,7 +49,7 @@ export const ThumbnailCard: React.FC<{
       <div
         style={{
           marginTop: 32,
-          width: 240,
+          width: 260,
           height: 8,
           borderRadius: 4,
           backgroundColor: accent,
