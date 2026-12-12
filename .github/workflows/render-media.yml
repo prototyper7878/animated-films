@@ -17,8 +17,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: my-film/package-lock.json
+
+      - name: Cache npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-20-${{ hashFiles('my-film/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-20-
 
       - name: Install dependencies
         working-directory: ./my-film
