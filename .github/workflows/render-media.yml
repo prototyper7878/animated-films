@@ -46,6 +46,15 @@ jobs:
         working-directory: ./my-film
         run: npm run render:thumbs
 
+      - name: Quality Check Rendered Media
+        working-directory: ./my-film
+        run: |
+       ls -lh out/
+       test -s out/film.mp4
+       test -s out/short.mp4
+       npx remotion compositions src/Root.tsx
+       
+
       - name: Upload rendered artifacts
         uses: actions/upload-artifact@v4
         with:
