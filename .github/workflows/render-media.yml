@@ -1,0 +1,48 @@
+name: Render Remotion Film, Short & Thumbnails
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'my-film/**'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: my-film/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ./my-film
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck Remotion project
+        working-directory: ./my-film
+        run: npm run build
+
+      - name: Render 1080p Film
+        working-directory: ./my-film
+        run: npm run render:film
+
+      - name: Render 9:16 Vertical Short
+        working-directory: ./my-film
+        run: npm run render:short
+
+      - name: Render 1280x720 Thumbnails
+        working-directory: ./my-film
+        run: npm run render:thumbs
+
+      - name: Upload rendered artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: chronicle-reels-media
+          path: my-film/out/
+          
