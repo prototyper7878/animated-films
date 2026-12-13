@@ -24,7 +24,6 @@ const WobblyCrowbar: React.FC<{
 }> = ({ x, y, rotation = 0, scale = 1 }) => {
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotation}) scale(${scale})`}>
-      {/* Curved hooked claw end */}
       <path
         d="M -68 -8 C -82 -14, -84 14, -64 16 C -52 17, -46 7, -38 4 L 64 -4 C 74 -5, 78 5, 68 8 L -36 14 C -48 16, -54 24, -66 22"
         fill="#475569"
@@ -33,7 +32,6 @@ const WobblyCrowbar: React.FC<{
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Subtle amber edge catchlight */}
       <path
         d="M -62 3 L 62 -2"
         stroke={ACCENT}
@@ -79,10 +77,19 @@ const WobblyCrate: React.FC<{
 const LightFixture: React.FC<{
   kind: 'streetlight' | 'phone' | 'moon' | 'spotlight' | 'lantern';
   glowOpacity: number;
-}> = ({ kind, glowOpacity }) => {
+  driftX?: number;
+  driftY?: number;
+}> = ({ kind, glowOpacity, driftX = 0, driftY = 0 }) => {
   if (kind === 'moon') {
     return (
-      <div style={{ position: 'absolute', top: 96, right: 240, pointerEvents: 'none' }}>
+      <div
+        style={{
+          position: 'absolute',
+          top: 96 + driftY,
+          right: 240 - driftX,
+          pointerEvents: 'none',
+        }}
+      >
         <div
           style={{
             position: 'absolute',
@@ -111,7 +118,14 @@ const LightFixture: React.FC<{
 
   if (kind === 'phone') {
     return (
-      <div style={{ position: 'absolute', top: 270, left: 690, pointerEvents: 'none' }}>
+      <div
+        style={{
+          position: 'absolute',
+          top: 270 + driftY,
+          left: 690 + driftX,
+          pointerEvents: 'none',
+        }}
+      >
         <div
           style={{
             position: 'absolute',
@@ -143,7 +157,15 @@ const LightFixture: React.FC<{
 
   if (kind === 'spotlight') {
     return (
-      <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none' }}>
+      <div
+        style={{
+          position: 'absolute',
+          top: 56 + driftY,
+          left: '50%',
+          transform: `translateX(calc(-50% + ${driftX}px))`,
+          pointerEvents: 'none',
+        }}
+      >
         <div
           style={{
             position: 'absolute',
@@ -169,7 +191,14 @@ const LightFixture: React.FC<{
 
   if (kind === 'lantern') {
     return (
-      <div style={{ position: 'absolute', top: 235, left: 430, pointerEvents: 'none' }}>
+      <div
+        style={{
+          position: 'absolute',
+          top: 235 + driftY,
+          left: 430 + driftX,
+          pointerEvents: 'none',
+        }}
+      >
         <div
           style={{
             position: 'absolute',
@@ -196,9 +225,15 @@ const LightFixture: React.FC<{
     );
   }
 
-  // Default: street light
   return (
-    <div style={{ position: 'absolute', top: 92, left: 320, pointerEvents: 'none' }}>
+    <div
+      style={{
+        position: 'absolute',
+        top: 92 + driftY,
+        left: 320 + driftX,
+        pointerEvents: 'none',
+      }}
+    >
       <div
         style={{
           position: 'absolute',
@@ -234,6 +269,7 @@ interface CharacterRigProps {
   stridePhase?: number;
   hasCrowbar?: boolean;
   crouched?: boolean;
+  leanAngle?: number;
 }
 
 const CharacterRig: React.FC<CharacterRigProps> = ({
@@ -245,17 +281,17 @@ const CharacterRig: React.FC<CharacterRigProps> = ({
   stridePhase = 0,
   hasCrowbar = false,
   crouched = false,
+  leanAngle = 0,
 }) => {
   const isHero = variant === 'hero';
   const fill = isHero ? HERO_COLOR : SHADOW_COLOR;
   const stroke = isHero ? '#0f172a' : ACCENT;
   const featureStroke = isHero ? '#04121d' : ACCENT;
 
-  const swing = Math.sin(stridePhase) * 24;
+  const swing = Math.sin(stridePhase) * 26;
   const counterSwing = -swing * 0.85;
   const crouchOffsetY = crouched ? 26 : 0;
 
-  // Eyebrow angles drive expression
   let leftBrow = 'M 54 62 L 78 62';
   let rightBrow = 'M 98 62 L 122 62';
   if (browMood === 'tense') {
@@ -272,18 +308,21 @@ const CharacterRig: React.FC<CharacterRigProps> = ({
     rightBrow = 'M 121 61 L 98 61';
   }
 
-  const idleBob = Math.sin(frame / 10) * 2.5;
+  const idleBob = Math.sin(frame / 9) * 3;
+  const browTwitch =
+    browMood === 'tense' || browMood === 'worried'
+      ? Math.sin(frame * 0.45) * 1.4
+      : 0;
 
   return (
     <div
       style={{
-        transform: `translateY(${crouchOffsetY + idleBob}px) scaleX(${squashX}) scaleY(${squashY})`,
+        transform: `translateY(${crouchOffsetY + idleBob}px) rotate(${leanAngle}deg) scaleX(${squashX}) scaleY(${squashY})`,
         transformOrigin: 'bottom center',
         filter: isHero ? undefined : `drop-shadow(0 0 12px ${ACCENT}66)`,
       }}
     >
       <svg width="180" height="270" viewBox="0 0 180 270" style={{ overflow: 'visible' }}>
-        {/* Back noodle leg (no foot/fingers) */}
         <path
           d={`M 84 166 Q ${80 + counterSwing * 0.5} 206, ${82 + counterSwing} 248`}
           fill="none"
@@ -301,7 +340,6 @@ const CharacterRig: React.FC<CharacterRigProps> = ({
           />
         ) : null}
 
-        {/* Front noodle leg */}
         <path
           d={`M 96 166 Q ${100 + swing * 0.5} 206, ${98 + swing} 248`}
           fill="none"
@@ -319,7 +357,6 @@ const CharacterRig: React.FC<CharacterRigProps> = ({
           />
         ) : null}
 
-        {/* Torso (no neck, head connects directly) */}
         <rect
           x="74"
           y="112"
@@ -331,7 +368,6 @@ const CharacterRig: React.FC<CharacterRigProps> = ({
           strokeWidth={isHero ? '2' : '3.5'}
         />
 
-        {/* Back noodle arm */}
         <path
           d={`M 76 124 Q ${54 + counterSwing * 0.7} 152, ${46 + counterSwing} 176`}
           fill="none"
@@ -340,7 +376,6 @@ const CharacterRig: React.FC<CharacterRigProps> = ({
           strokeLinecap="round"
         />
 
-        {/* Big round head (no neck) */}
         <circle
           cx="90"
           cy="72"
@@ -350,7 +385,6 @@ const CharacterRig: React.FC<CharacterRigProps> = ({
           strokeWidth={isHero ? '2' : '4'}
         />
 
-        {/* Eyes: dot eyes for protagonist, slit eyes for shadow */}
         {isHero ? (
           <>
             <circle cx="72" cy="74" r="4.5" fill={featureStroke} />
@@ -379,23 +413,23 @@ const CharacterRig: React.FC<CharacterRigProps> = ({
           </>
         )}
 
-        {/* Eyebrows (primary emotional expression) */}
-        <path
-          d={leftBrow}
-          fill="none"
-          stroke={featureStroke}
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-        <path
-          d={rightBrow}
-          fill="none"
-          stroke={featureStroke}
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
+        <g transform={`translate(0, ${browTwitch})`}>
+          <path
+            d={leftBrow}
+            fill="none"
+            stroke={featureStroke}
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path
+            d={rightBrow}
+            fill="none"
+            stroke={featureStroke}
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+        </g>
 
-        {/* Single-line mouth */}
         <path
           d={
             browMood === 'tense' || browMood === 'worried'
@@ -408,7 +442,6 @@ const CharacterRig: React.FC<CharacterRigProps> = ({
           strokeLinecap="round"
         />
 
-        {/* Front noodle arm (no fingers) + persistent Day-1 Steel Crowbar */}
         <path
           d={`M 104 124 Q ${126 + swing * 0.6} 148, ${124 + swing * 0.5} 166`}
           fill="none"
@@ -500,7 +533,6 @@ const FloorAndBars: React.FC<{ scrollOffset?: number }> = ({ scrollOffset = 0 })
   const tickShift = scrollOffset % 180;
   return (
     <>
-      {/* Subtle floor stride ticks when running */}
       {scrollOffset > 0 ? (
         <div
           style={{
@@ -528,7 +560,6 @@ const FloorAndBars: React.FC<{ scrollOffset?: number }> = ({ scrollOffset = 0 })
         </div>
       ) : null}
 
-      {/* Thin grey floor line */}
       <div
         style={{
           position: 'absolute',
@@ -541,7 +572,6 @@ const FloorAndBars: React.FC<{ scrollOffset?: number }> = ({ scrollOffset = 0 })
         }}
       />
 
-      {/* Thin black bars top and bottom */}
       <div
         style={{
           position: 'absolute',
@@ -607,11 +637,14 @@ const Scene1Siren: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const glow = interpolate(Math.sin(frame / 14), [-1, 1], [0.55, 0.95]);
-  const shuffleOffset = Math.sin(frame / 16) * 18;
+  const lightDriftX = Math.sin(frame / 28) * 14;
+  const lightDriftY = Math.cos(frame / 22) * 5;
+  const shuffleOffset = Math.sin(frame / 16) * 24;
+  const secondStalkerOffset = Math.cos(frame / 19) * 20;
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG_DARK, fontFamily: "'Comic Neue', cursive, sans-serif" }}>
-      <LightFixture kind="streetlight" glowOpacity={glow} />
+      <LightFixture kind="streetlight" glowOpacity={glow} driftX={lightDriftX} driftY={lightDriftY} />
       <DayBadge day={1} />
       <NarratorLine
         text="What if the quiet started with a siren?"
@@ -619,7 +652,6 @@ const Scene1Siren: React.FC = () => {
         durationInFrames={durationInFrames}
       />
 
-      {/* Distant dark figures shuffling in the gloom */}
       <div
         style={{
           position: 'absolute',
@@ -630,11 +662,36 @@ const Scene1Siren: React.FC = () => {
           transformOrigin: 'bottom center',
         }}
       >
-        <CharacterRig variant="shadow" frame={frame} browMood="tense" stridePhase={frame * 0.14} />
+        <CharacterRig
+          variant="shadow"
+          frame={frame}
+          browMood="tense"
+          stridePhase={frame * 0.14}
+          leanAngle={6}
+        />
+      </div>
+
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 114,
+          right: 120 + secondStalkerOffset,
+          opacity: 0.22,
+          transform: 'scale(0.72)',
+          transformOrigin: 'bottom center',
+        }}
+      >
+        <CharacterRig
+          variant="shadow"
+          frame={frame + 12}
+          browMood="tense"
+          stridePhase={frame * 0.12 + 1.2}
+          leanAngle={8}
+        />
       </div>
 
       <div style={{ position: 'absolute', bottom: 114, left: 720 }}>
-        <CharacterRig variant="hero" frame={frame} browMood="tense" />
+        <CharacterRig variant="hero" frame={frame} browMood="tense" leanAngle={-2} />
       </div>
 
       <FloorAndBars />
@@ -650,14 +707,14 @@ const Scene2PhonePanic: React.FC = () => {
     extrapolateRight: 'clamp',
   });
   const glow = interpolate(Math.sin(frame / 9), [-1, 1], [0.55, 1]);
+  const lightDriftY = Math.sin(frame / 18) * 6;
   const shadowEnter = spring({ frame: Math.max(0, frame - 20), fps, config: { damping: 16 } });
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG_DARK, fontFamily: "'Comic Neue', cursive, sans-serif" }}>
       <div style={{ position: 'relative', width: '100%', height: '100%', transform: `scale(${pushIn})` }}>
-        <LightFixture kind="phone" glowOpacity={glow} />
+        <LightFixture kind="phone" glowOpacity={glow} driftY={lightDriftY} />
 
-        {/* Wobbly prop crate beside him */}
         <svg
           width="120"
           height="100"
@@ -668,10 +725,9 @@ const Scene2PhonePanic: React.FC = () => {
         </svg>
 
         <div style={{ position: 'absolute', bottom: 114, left: 740 }}>
-          <CharacterRig variant="hero" frame={frame} browMood="worried" />
+          <CharacterRig variant="hero" frame={frame} browMood="worried" leanAngle={-4} />
         </div>
 
-        {/* Taller shadow grows behind him */}
         <div
           style={{
             position: 'absolute',
@@ -681,10 +737,9 @@ const Scene2PhonePanic: React.FC = () => {
             transformOrigin: 'bottom center',
           }}
         >
-          <CharacterRig variant="shadow" frame={frame} browMood="tense" />
+          <CharacterRig variant="shadow" frame={frame} browMood="tense" leanAngle={5} />
         </div>
 
-        {/* Shadow's inner-voice line in accent colour beside the shadow */}
         <div
           style={{
             position: 'absolute',
@@ -719,16 +774,18 @@ const Scene3CrowbarCloseUp: React.FC = () => {
   const { durationInFrames } = useVideoConfig();
   const isCloseUp = frame < 180;
   const glow = interpolate(Math.sin(frame / 12), [-1, 1], [0.65, 1]);
+  const moonDriftX = Math.sin(frame / 30) * 12;
 
   if (isCloseUp) {
     const itemScale = interpolate(frame, [0, 180], [0.96, 1.06], {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     });
+    const crowbarRock = Math.sin(frame / 14) * 3.5;
 
     return (
       <AbsoluteFill style={{ backgroundColor: BG_DARK, fontFamily: "'Comic Neue', cursive, sans-serif" }}>
-        <LightFixture kind="moon" glowOpacity={glow} />
+        <LightFixture kind="moon" glowOpacity={glow} driftX={moonDriftX} />
         <DayBadge day={2} />
         <NarratorLine
           text="One steel crowbar stays in his hand."
@@ -736,7 +793,6 @@ const Scene3CrowbarCloseUp: React.FC = () => {
           durationInFrames={durationInFrames}
         />
 
-        {/* Hard cut close-up of the crowbar on wobbly rocks */}
         <div
           style={{
             position: 'absolute',
@@ -749,7 +805,7 @@ const Scene3CrowbarCloseUp: React.FC = () => {
         >
           <svg width="520" height="240" viewBox="0 0 520 240">
             <ellipse cx="260" cy="186" rx="190" ry="26" fill="#0f172a" stroke={PROP_STROKE} strokeWidth="3" />
-            <WobblyCrowbar x={260} y={156} rotation={-8} scale={2.1} />
+            <WobblyCrowbar x={260} y={156} rotation={-8 + crowbarRock} scale={2.1} />
           </svg>
         </div>
 
@@ -760,7 +816,7 @@ const Scene3CrowbarCloseUp: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG_DARK, fontFamily: "'Comic Neue', cursive, sans-serif" }}>
-      <LightFixture kind="moon" glowOpacity={glow} />
+      <LightFixture kind="moon" glowOpacity={glow} driftX={moonDriftX} />
       <DayBadge day={2} />
       <NarratorLine
         text="One steel crowbar stays in his hand."
@@ -769,7 +825,7 @@ const Scene3CrowbarCloseUp: React.FC = () => {
       />
 
       <div style={{ position: 'absolute', bottom: 114, left: 820 }}>
-        <CharacterRig variant="hero" frame={frame} browMood="determined" hasCrowbar />
+        <CharacterRig variant="hero" frame={frame} browMood="determined" hasCrowbar leanAngle={3} />
       </div>
 
       <FloorAndBars />
@@ -781,16 +837,19 @@ const Scene4RepMontage: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
-  // ~1-second montage shots (30 frames each) across 14 seconds (420 frames)
   const shotIndex = Math.min(13, Math.floor(frame / 30));
   const localFrame = frame % 30;
   const repNumber = Math.min(5, Math.floor(frame / 75) + 1);
 
-  const squashPulse = interpolate(localFrame, [0, 8, 18, 30], [1.14, 0.9, 1.04, 1], {
+  const squashPulse = interpolate(localFrame, [0, 8, 18, 30], [1.16, 0.89, 1.04, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
   const repPop = interpolate(localFrame, [0, 6, 22], [1.35, 1.0, 0.95], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const effortLean = interpolate(localFrame, [0, 12, 30], [7, -4, 4], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
@@ -800,7 +859,7 @@ const Scene4RepMontage: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG_DARK, fontFamily: "'Comic Neue', cursive, sans-serif" }}>
-      <LightFixture kind="streetlight" glowOpacity={glow} />
+      <LightFixture kind="streetlight" glowOpacity={glow} driftX={Math.sin(frame / 20) * 10} />
       <DayBadge day={5} />
       <NarratorLine
         text="Every rep buys another hour of silence."
@@ -808,7 +867,6 @@ const Scene4RepMontage: React.FC = () => {
         durationInFrames={durationInFrames}
       />
 
-      {/* Popping rep count */}
       <div
         style={{
           position: 'absolute',
@@ -824,7 +882,6 @@ const Scene4RepMontage: React.FC = () => {
         REP {repNumber}
       </div>
 
-      {/* Shadow line beside the shadow */}
       <div
         style={{
           position: 'absolute',
@@ -847,6 +904,7 @@ const Scene4RepMontage: React.FC = () => {
           squashY={2 - squashPulse}
           stridePhase={frame * 0.35}
           hasCrowbar
+          leanAngle={effortLean}
         />
       </div>
 
@@ -859,7 +917,7 @@ const Scene4RepMontage: React.FC = () => {
           transformOrigin: 'bottom center',
         }}
       >
-        <CharacterRig variant="shadow" frame={frame} browMood="tense" />
+        <CharacterRig variant="shadow" frame={frame} browMood="tense" leanAngle={5} />
       </div>
 
       <FloorAndBars />
@@ -897,11 +955,19 @@ const Scene5ImpactHit: React.FC = () => {
         })
       : 1;
 
+  const recoilLean =
+    sinceHit >= 0 && sinceHit <= 24
+      ? interpolate(sinceHit, [0, 8, 24], [0, -14, -5], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : 0;
+
   const showSpeedLines = sinceHit >= 0 && sinceHit <= 36;
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG_DARK, fontFamily: "'Comic Neue', cursive, sans-serif" }}>
-      <LightFixture kind="spotlight" glowOpacity={0.9} />
+      <LightFixture kind="spotlight" glowOpacity={0.9} driftX={Math.sin(frame / 16) * 8} />
       <DayBadge day={11} />
       <NarratorLine
         text="One hard hit tests everything you built."
@@ -909,7 +975,6 @@ const Scene5ImpactHit: React.FC = () => {
         durationInFrames={durationInFrames}
       />
 
-      {/* Speed lines on big hit */}
       {showSpeedLines ? (
         <svg
           width="1920"
@@ -932,7 +997,6 @@ const Scene5ImpactHit: React.FC = () => {
         </svg>
       ) : null}
 
-      {/* Hero knocked back with crowbar */}
       <div style={{ position: 'absolute', bottom: 114, left: 740 + knockbackX }}>
         <CharacterRig
           variant="hero"
@@ -941,10 +1005,10 @@ const Scene5ImpactHit: React.FC = () => {
           squashX={squashX}
           squashY={2 - squashX}
           hasCrowbar
+          leanAngle={recoilLean}
         />
       </div>
 
-      {/* Larger shadow looming behind */}
       <div
         style={{
           position: 'absolute',
@@ -954,7 +1018,7 @@ const Scene5ImpactHit: React.FC = () => {
           transformOrigin: 'bottom center',
         }}
       >
-        <CharacterRig variant="shadow" frame={frame} browMood="tense" />
+        <CharacterRig variant="shadow" frame={frame} browMood="tense" leanAngle={7} />
       </div>
 
       <div
@@ -970,7 +1034,6 @@ const Scene5ImpactHit: React.FC = () => {
         Run or freeze.
       </div>
 
-      {/* Impact flash */}
       {flashOpacity > 0 ? (
         <div
           style={{
@@ -993,11 +1056,12 @@ const Scene6CityRun: React.FC = () => {
   const { durationInFrames } = useVideoConfig();
   const runDistance = frame * 7.5;
   const glow = interpolate(Math.sin(frame / 8), [-1, 1], [0.65, 1]);
+  const forwardLean = 8 + Math.sin(frame * 0.45) * 2.5;
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG_DARK, fontFamily: "'Comic Neue', cursive, sans-serif" }}>
       <ScrollingCity frame={frame} speed={7.5} />
-      <LightFixture kind="streetlight" glowOpacity={glow} />
+      <LightFixture kind="streetlight" glowOpacity={glow} driftY={Math.sin(frame / 12) * 4} />
       <DayBadge day={19} />
       <NarratorLine
         text="Keep moving before the dark catches up."
@@ -1014,10 +1078,10 @@ const Scene6CityRun: React.FC = () => {
           squashX={1.06}
           squashY={0.95}
           hasCrowbar
+          leanAngle={forwardLean}
         />
       </div>
 
-      {/* Shadow trails smaller behind him as he keeps moving */}
       <div
         style={{
           position: 'absolute',
@@ -1027,7 +1091,13 @@ const Scene6CityRun: React.FC = () => {
           transformOrigin: 'bottom center',
         }}
       >
-        <CharacterRig variant="shadow" frame={frame} browMood="calm" stridePhase={frame * 0.45} />
+        <CharacterRig
+          variant="shadow"
+          frame={frame}
+          browMood="calm"
+          stridePhase={frame * 0.45}
+          leanAngle={forwardLean * 0.8}
+        />
       </div>
 
       <FloorAndBars scrollOffset={runDistance} />
@@ -1043,15 +1113,15 @@ const Scene7LanternWatch: React.FC = () => {
     extrapolateRight: 'clamp',
   });
   const glow = interpolate(Math.sin(frame / 15), [-1, 1], [0.65, 0.95]);
+  const lanternSway = Math.sin(frame / 22) * 7;
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG_DARK, fontFamily: "'Comic Neue', cursive, sans-serif" }}>
       <div style={{ position: 'relative', width: '100%', height: '100%', transform: `scale(${pushIn})` }}>
-        <LightFixture kind="lantern" glowOpacity={glow} />
+        <LightFixture kind="lantern" glowOpacity={glow} driftX={lanternSway} driftY={Math.abs(lanternSway) * 0.35} />
 
-        {/* Resting hero with crowbar beside him */}
         <div style={{ position: 'absolute', bottom: 114, left: 760 }}>
-          <CharacterRig variant="hero" frame={frame} browMood="calm" crouched hasCrowbar />
+          <CharacterRig variant="hero" frame={frame} browMood="calm" crouched hasCrowbar leanAngle={2} />
         </div>
 
         <div
@@ -1063,7 +1133,7 @@ const Scene7LanternWatch: React.FC = () => {
             transformOrigin: 'bottom center',
           }}
         >
-          <CharacterRig variant="shadow" frame={frame} browMood="calm" />
+          <CharacterRig variant="shadow" frame={frame} browMood="calm" leanAngle={2} />
         </div>
 
         <div
@@ -1095,13 +1165,12 @@ const Scene8FinalStandAndTitleCard: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
-  // First 10 seconds (frames 0..240): final steady step on Day 30
   const titleStart = 240;
   if (frame < titleStart) {
     const glow = interpolate(Math.sin(frame / 10), [-1, 1], [0.65, 1]);
     return (
       <AbsoluteFill style={{ backgroundColor: BG_DARK, fontFamily: "'Comic Neue', cursive, sans-serif" }}>
-        <LightFixture kind="moon" glowOpacity={glow} />
+        <LightFixture kind="moon" glowOpacity={glow} driftX={Math.sin(frame / 26) * 10} />
         <DayBadge day={30} />
         <NarratorLine
           text="Still standing when dawn breaks."
@@ -1116,6 +1185,7 @@ const Scene8FinalStandAndTitleCard: React.FC = () => {
             browMood="determined"
             stridePhase={frame * 0.22}
             hasCrowbar
+            leanAngle={4}
           />
         </div>
 
@@ -1128,7 +1198,7 @@ const Scene8FinalStandAndTitleCard: React.FC = () => {
             transformOrigin: 'bottom center',
           }}
         >
-          <CharacterRig variant="shadow" frame={frame} browMood="calm" />
+          <CharacterRig variant="shadow" frame={frame} browMood="calm" leanAngle={2} />
         </div>
 
         <FloorAndBars />
@@ -1136,7 +1206,6 @@ const Scene8FinalStandAndTitleCard: React.FC = () => {
     );
   }
 
-  // Final 12 seconds (360 frames: 240..600): OUTLAST title card
   const t = frame - titleStart;
   const word = 'OUTLAST';
   const typedCount = Math.min(word.length, Math.floor(t / 16) + 1);
@@ -1182,7 +1251,6 @@ const Scene8FinalStandAndTitleCard: React.FC = () => {
           {typedWord}
         </div>
 
-        {/* Wavy accent colour underline */}
         <svg width="540" height="28" viewBox="0 0 540 28" style={{ marginTop: 10 }}>
           <path
             d="M 10 14 Q 55 2, 100 14 T 190 14 T 280 14 T 370 14 T 460 14 T 530 14"
@@ -1195,7 +1263,6 @@ const Scene8FinalStandAndTitleCard: React.FC = () => {
           />
         </svg>
 
-        {/* One white line */}
         <div
           style={{
             marginTop: 28,
@@ -1205,7 +1272,6 @@ const Scene8FinalStandAndTitleCard: React.FC = () => {
           }}
         />
 
-        {/* One short accent colour line */}
         <div
           style={{
             marginTop: 14,
@@ -1224,42 +1290,34 @@ export const MainVideo: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: BG_DARK }}>
       <ProceduralSfx />
 
-      {/* Scene 1: First Siren in the Dark (0:00–0:14 | 0..420) */}
       <Sequence from={0} durationInFrames={420}>
         <Scene1Siren />
       </Sequence>
 
-      {/* Scene 2: Panic Behind the Door (0:14–0:26 | 420..780) */}
       <Sequence from={420} durationInFrames={360}>
         <Scene2PhonePanic />
       </Sequence>
 
-      {/* Scene 3: The Day 1 Item — Steel Crowbar Close-Up (0:26–0:38 | 780..1140) */}
       <Sequence from={780} durationInFrames={360}>
         <Scene3CrowbarCloseUp />
       </Sequence>
 
-      {/* Scene 4: Barricade & Rep Counts (0:38–0:52 | 1140..1560) */}
       <Sequence from={1140} durationInFrames={420}>
         <Scene4RepMontage />
       </Sequence>
 
-      {/* Scene 5: The Breach Hit (0:52–1:04 | 1560..1920) */}
       <Sequence from={1560} durationInFrames={360}>
         <Scene5ImpactHit />
       </Sequence>
 
-      {/* Scene 6: Sprinting Through the Dead City (1:04–1:24 | 1920..2520) */}
       <Sequence from={1920} durationInFrames={600}>
         <Scene6CityRun />
       </Sequence>
 
-      {/* Scene 7: Lantern Watch in the Ruins (1:24–1:38 | 2520..2940) */}
       <Sequence from={2520} durationInFrames={420}>
         <Scene7LanternWatch />
       </Sequence>
 
-      {/* Scene 8: Final Stand + 12-Second Title Card "OUTLAST" (1:38–2:00 | 2940..3600) */}
       <Sequence from={2940} durationInFrames={660}>
         <Scene8FinalStandAndTitleCard />
       </Sequence>
