@@ -52,6 +52,7 @@ interface VerticalCharacterProps {
   stridePhase?: number;
   hasCrowbar?: boolean;
   crouched?: boolean;
+  leanAngle?: number;
 }
 
 const VerticalCharacter: React.FC<VerticalCharacterProps> = ({
@@ -63,13 +64,14 @@ const VerticalCharacter: React.FC<VerticalCharacterProps> = ({
   stridePhase = 0,
   hasCrowbar = false,
   crouched = false,
+  leanAngle = 0,
 }) => {
   const isHero = variant === 'hero';
   const fill = isHero ? HERO_COLOR : SHADOW_COLOR;
   const stroke = isHero ? '#0f172a' : ACCENT;
   const featureStroke = isHero ? '#04121d' : ACCENT;
 
-  const swing = Math.sin(stridePhase) * 24;
+  const swing = Math.sin(stridePhase) * 26;
   const counterSwing = -swing * 0.85;
   const crouchOffsetY = crouched ? 24 : 0;
 
@@ -86,18 +88,21 @@ const VerticalCharacter: React.FC<VerticalCharacterProps> = ({
     rightBrow = 'M 122 55 L 97 64';
   }
 
-  const idleBob = Math.sin(frame / 10) * 2.5;
+  const idleBob = Math.sin(frame / 9) * 3;
+  const browTwitch =
+    browMood === 'tense' || browMood === 'worried'
+      ? Math.sin(frame * 0.45) * 1.4
+      : 0;
 
   return (
     <div
       style={{
-        transform: `translateY(${crouchOffsetY + idleBob}px) scaleX(${squashX}) scaleY(${squashY})`,
+        transform: `translateY(${crouchOffsetY + idleBob}px) rotate(${leanAngle}deg) scaleX(${squashX}) scaleY(${squashY})`,
         transformOrigin: 'bottom center',
         filter: isHero ? undefined : `drop-shadow(0 0 12px ${ACCENT}66)`,
       }}
     >
       <svg width="180" height="270" viewBox="0 0 180 270" style={{ overflow: 'visible' }}>
-        {/* Back noodle leg */}
         <path
           d={`M 84 166 Q ${80 + counterSwing * 0.5} 206, ${82 + counterSwing} 248`}
           fill="none"
@@ -115,7 +120,6 @@ const VerticalCharacter: React.FC<VerticalCharacterProps> = ({
           />
         ) : null}
 
-        {/* Front noodle leg */}
         <path
           d={`M 96 166 Q ${100 + swing * 0.5} 206, ${98 + swing} 248`}
           fill="none"
@@ -133,7 +137,6 @@ const VerticalCharacter: React.FC<VerticalCharacterProps> = ({
           />
         ) : null}
 
-        {/* Torso (no neck) */}
         <rect
           x="74"
           y="112"
@@ -145,7 +148,6 @@ const VerticalCharacter: React.FC<VerticalCharacterProps> = ({
           strokeWidth={isHero ? '2' : '3.5'}
         />
 
-        {/* Back noodle arm */}
         <path
           d={`M 76 124 Q ${54 + counterSwing * 0.7} 152, ${46 + counterSwing} 176`}
           fill="none"
@@ -154,7 +156,6 @@ const VerticalCharacter: React.FC<VerticalCharacterProps> = ({
           strokeLinecap="round"
         />
 
-        {/* Big round head (no neck) */}
         <circle
           cx="90"
           cy="72"
@@ -164,7 +165,6 @@ const VerticalCharacter: React.FC<VerticalCharacterProps> = ({
           strokeWidth={isHero ? '2' : '4'}
         />
 
-        {/* Eyes: dot eyes for protagonist, slit eyes for shadow */}
         {isHero ? (
           <>
             <circle cx="72" cy="74" r="4.5" fill={featureStroke} />
@@ -193,23 +193,23 @@ const VerticalCharacter: React.FC<VerticalCharacterProps> = ({
           </>
         )}
 
-        {/* Eyebrows */}
-        <path
-          d={leftBrow}
-          fill="none"
-          stroke={featureStroke}
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-        <path
-          d={rightBrow}
-          fill="none"
-          stroke={featureStroke}
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
+        <g transform={`translate(0, ${browTwitch})`}>
+          <path
+            d={leftBrow}
+            fill="none"
+            stroke={featureStroke}
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path
+            d={rightBrow}
+            fill="none"
+            stroke={featureStroke}
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+        </g>
 
-        {/* Mouth line */}
         <path
           d={
             browMood === 'tense' || browMood === 'worried'
@@ -222,7 +222,6 @@ const VerticalCharacter: React.FC<VerticalCharacterProps> = ({
           strokeLinecap="round"
         />
 
-        {/* Front noodle arm + persistent steel crowbar */}
         <path
           d={`M 104 124 Q ${126 + swing * 0.6} 148, ${124 + swing * 0.5} 166`}
           fill="none"
@@ -370,16 +369,16 @@ const ShortPart1Outbreak: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const glow = interpolate(Math.sin(frame / 10), [-1, 1], [0.55, 1]);
+  const glowDriftX = Math.sin(frame / 20) * 18;
   const shadowGrow = spring({ frame: Math.max(0, frame - 25), fps, config: { damping: 15 } });
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG_DARK, fontFamily: "'Comic Neue', cursive, sans-serif" }}>
-      {/* Street light & phone glow */}
       <div
         style={{
           position: 'absolute',
           top: 320,
-          left: '50%',
+          left: `calc(50% + ${glowDriftX}px)`,
           transform: 'translateX(-50%)',
           width: 760,
           height: 760,
@@ -398,7 +397,7 @@ const ShortPart1Outbreak: React.FC = () => {
       />
 
       <div style={{ position: 'absolute', bottom: 342, left: 320 }}>
-        <VerticalCharacter variant="hero" frame={frame} browMood="worried" />
+        <VerticalCharacter variant="hero" frame={frame} browMood="worried" leanAngle={-3} />
       </div>
 
       <div
@@ -410,7 +409,7 @@ const ShortPart1Outbreak: React.FC = () => {
           transformOrigin: 'bottom center',
         }}
       >
-        <VerticalCharacter variant="shadow" frame={frame} browMood="tense" />
+        <VerticalCharacter variant="shadow" frame={frame} browMood="tense" leanAngle={5} />
       </div>
 
       <div
@@ -438,7 +437,11 @@ const ShortPart2CrowbarAndReps: React.FC = () => {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const squashX = interpolate(localRepFrame, [0, 10, 22], [1.14, 0.92, 1], {
+  const squashX = interpolate(localRepFrame, [0, 10, 22], [1.15, 0.91, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const effortLean = interpolate(localRepFrame, [0, 14, 30, 60], [6, -4, 5, 2], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
@@ -489,6 +492,7 @@ const ShortPart2CrowbarAndReps: React.FC = () => {
           squashY={2 - squashX}
           stridePhase={frame * 0.35}
           hasCrowbar
+          leanAngle={effortLean}
         />
       </div>
     </AbsoluteFill>
@@ -509,10 +513,10 @@ const ShortPart3RunAndOutlast: React.FC = () => {
           extrapolateRight: 'clamp',
         })
       : 0;
+  const runLean = 8 + Math.sin(frame * 0.45) * 2.5;
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG_DARK, fontFamily: "'Comic Neue', cursive, sans-serif" }}>
-      {/* Scrolling city silhouettes behind the run */}
       <div
         style={{
           position: 'absolute',
@@ -555,6 +559,7 @@ const ShortPart3RunAndOutlast: React.FC = () => {
           browMood="determined"
           stridePhase={frame * 0.45}
           hasCrowbar
+          leanAngle={runLean}
         />
       </div>
 
